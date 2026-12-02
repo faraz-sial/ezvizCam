@@ -1,0 +1,29 @@
+:root {
+  font-family: "Segoe UI", "IBM Plex Sans", sans-serif;
+  color: #d7e2f0;
+  background:
+    linear-gradient(160deg, #101821 0%, #0a0f14 45%, #121a24 100%);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input {
+  font: inherit;
+}

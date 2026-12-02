@@ -1,0 +1,151 @@
+.page {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.top h1 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -0.03em;
+  color: #e8eef7;
+}
+
+.pill {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: #243041;
+  color: #c9d4e3;
+}
+
+.pill.playing {
+  background: #123526;
+  color: #6dffa8;
+}
+
+.pill.error,
+.pill.connecting,
+.pill.waiting,
+.pill.reconnecting {
+  background: #3a2418;
+  color: #ffb087;
+}
+
+.stage {
+  position: relative;
+  border: 1px solid #2a3545;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0b1118;
+}
+
+.stage video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  object-fit: contain;
+}
+
+.stage-freeze {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+  z-index: 2;
+}
+
+.stage-freeze.show {
+  opacity: 1;
+}
+
+.ptz {
+  margin-top: 18px;
+}
+
+.ptz-label {
+  margin: 0 0 10px;
+  color: #9aa7b8;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ptz-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  gap: 8px;
+  width: max-content;
+}
+
+.ptz-pad button {
+  width: 64px;
+  height: 64px;
+  border: 1px solid #3a4658;
+  border-radius: 12px;
+  background: #1b2430;
+  color: #e8eef7;
+  font-size: 22px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.ptz-pad button:active {
+  background: #2a3a4d;
+}
+
+.ptz-status {
+  margin: 8px 0 0;
+  color: #7d8590;
+  font-size: 13px;
+}
+
+.info {
+  margin-top: 16px;
+  color: #9aa7b8;
+  font-size: 14px;
+}
+
+.info p {
+  margin: 0 0 8px;
+}
+
+.info code {
+  font-size: 12px;
+  background: #171e28;
+  color: #d7e2f0;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.err {
+  color: #ff8f8f;
+}
+
+@media (max-width: 720px) {
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .top h1 {
+    font-size: 26px;
+  }
+}
