@@ -42,12 +42,27 @@
   color: #ffb087;
 }
 
+.monitor {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  grid-template-rows: 56px 1fr 56px;
+  grid-template-areas:
+    '. up .'
+    'left stage right'
+    '. down .';
+  gap: 10px;
+  align-items: stretch;
+  justify-items: stretch;
+}
+
 .stage {
+  grid-area: stage;
   position: relative;
   border: 1px solid #2a3545;
   border-radius: 16px;
   overflow: hidden;
   background: #0b1118;
+  min-width: 0;
 }
 
 .stage video {
@@ -75,28 +90,42 @@
   opacity: 1;
 }
 
-.ptz {
-  margin-top: 18px;
+.stage.is-sleeping video {
+  filter: brightness(0.35) saturate(0.6);
 }
 
-.ptz-label {
-  margin: 0 0 10px;
-  color: #9aa7b8;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.ptz-pad {
+.sleep-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(58, 70, 88, 0.9);
+  border-radius: 12px;
+  background: rgba(15, 22, 32, 0.72);
+  color: #e8eef7;
   display: grid;
-  grid-template-columns: repeat(3, 64px);
-  gap: 8px;
-  width: max-content;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
 }
 
-.ptz-pad button {
-  width: 64px;
-  height: 64px;
+.sleep-btn:hover {
+  background: rgba(27, 36, 48, 0.92);
+}
+
+.sleep-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.sleep-btn.closed {
+  color: #ffb087;
+  border-color: rgba(255, 176, 135, 0.45);
+}
+
+.ptz-btn {
   border: 1px solid #3a4658;
   border-radius: 12px;
   background: #1b2430;
@@ -105,14 +134,40 @@
   cursor: pointer;
   user-select: none;
   touch-action: none;
+  display: grid;
+  place-items: center;
 }
 
-.ptz-pad button:active {
+.ptz-btn:active {
   background: #2a3a4d;
 }
 
+.ptz-up {
+  grid-area: up;
+  justify-self: center;
+  width: min(120px, 40%);
+}
+
+.ptz-down {
+  grid-area: down;
+  justify-self: center;
+  width: min(120px, 40%);
+}
+
+.ptz-left {
+  grid-area: left;
+  align-self: center;
+  height: min(120px, 40%);
+}
+
+.ptz-right {
+  grid-area: right;
+  align-self: center;
+  height: min(120px, 40%);
+}
+
 .ptz-status {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   color: #7d8590;
   font-size: 13px;
 }
@@ -147,5 +202,16 @@
 
   .top h1 {
     font-size: 26px;
+  }
+
+  .monitor {
+    grid-template-columns: 44px 1fr 44px;
+    grid-template-rows: 44px 1fr 44px;
+    gap: 8px;
+  }
+
+  .ptz-btn {
+    font-size: 18px;
+    border-radius: 10px;
   }
 }

@@ -27,7 +27,7 @@ const size_t PUMP_SIZE = 8192;
 const uint32_t RECONNECT_MS = 3000;
 const uint32_t STALL_MS = 8000;       // no cam bytes -> full restart
 const uint32_t KEEPALIVE_MS = 20000;  // RTSP GET_PARAMETER
-const uint32_t WRITE_TIMEOUT_MS = 3000;
+const uint32_t WRITE_SLOW_MS = 250;  // only then drain cam toward live
 
 Preferences prefs;
 WiFiClient cam;
@@ -384,6 +384,7 @@ void loop() {
   }
 
   static uint8_t buf[PUMP_SIZE];
+  static uint32_t dropped = 0;
   int avail = cam.available();
   if (avail <= 0) {
     delay(1);
@@ -404,9 +405,17 @@ void loop() {
     size_t w = backend.write(buf + sent, n - sent);
     if (w == 0) {
       delay(2);
-      if (millis() - t0 > WRITE_TIMEOUT_MS) {
-        Serial.println("backend write timeout — full restart");
-        hardStop();
+      if (millis() - t0 > WRITE_SLOW_MS) {
+        // Truly stuck writing — drain some cam bytes toward live, keep pumping.
+        int drain = 0;
+        while (cam.available() > 0 && drain < 32768) {
+          int d = cam.read(buf, cam.available() > (int)PUMP_SIZE ? PUMP_SIZE : cam.available());
+          if (d <= 0) break;
+          drain += d;
+          lastCamByteMs = millis();
+        }
+        dropped += drain + (n - (int)sent);
+        Serial.printf("live-catchup drain=%d drop=%lu\n", drain, (unsigned long)dropped);
         return;
       }
       continue;

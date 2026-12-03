@@ -7,6 +7,9 @@ function nalType(b) {
   return b[0] & 0x1f
 }
 
+/** Only skip when the browser socket is badly backed up. */
+const HARD_BACKLOG = 1.5 * 1024 * 1024
+
 export function createWsHub(httpServer) {
   const wss = new WebSocketServer({ server: httpServer, path: '/ws/stream' })
   const clients = new Set()
@@ -14,6 +17,7 @@ export function createWsHub(httpServer) {
   let pps = null
 
   wss.on('connection', (ws) => {
+    ws._skipToIdr = false
     clients.add(ws)
     if (sps) ws.send(sps, { binary: true })
     if (pps) ws.send(pps, { binary: true })
@@ -30,7 +34,28 @@ export function createWsHub(httpServer) {
 
       for (const ws of clients) {
         if (ws.readyState !== 1) continue
-        if (ws.bufferedAmount > 2 * 1024 * 1024 && t !== 7 && t !== 8) continue
+
+        if (ws.bufferedAmount > HARD_BACKLOG) ws._skipToIdr = true
+
+        if (ws._skipToIdr) {
+          if (t === 7 || t === 8) {
+            try {
+              ws.send(nal, { binary: true })
+            } catch {
+              // ignore
+            }
+            continue
+          }
+          if (t !== 5) continue
+          ws._skipToIdr = false
+          try {
+            if (sps) ws.send(sps, { binary: true })
+            if (pps) ws.send(pps, { binary: true })
+          } catch {
+            // ignore
+          }
+        }
+
         try {
           ws.send(nal, { binary: true })
         } catch {
